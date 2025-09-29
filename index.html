@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes"/>
+  <meta name="description" content="Calculadora profissional de precificação para empreendedores da Maré e Jacarezinho - Prospera Rio">
+  <meta property="og:title" content="Calculadora de Precificação - Prospera Rio">
+  <meta property="og:description" content="Ferramenta gratuita para calcular preços com margem saudável">
+  <meta property="og:image" content="https://lh3.googleusercontent.com/d/1x5sNkC9vd7CI78y0xdkWvgoadxPEMcIf=w800">
+  <title>Calculadora de Precificação - Prospera Rio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+  <style>
+    :root{
+      --azul-principal:#092040;
+      --azul-secundaria:#00B7D7;
+      --amarelo-acento:#ECC203;
+      --cinza-neutro:#EFF1F3;
+      --azul-escuro:#021738;
+      --branco:#FFFFFF;
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      font-family:'Open Sans',sans-serif;
+      font-size:18px;
+      background:linear-gradient(135deg,var(--azul-principal) 0%, #0a2b4a 50%, var(--azul-escuro) 100%);
+      color:var(--azul-escuro);line-height:1.6;min-height:100vh;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .container{max-width:1040px;margin:0 auto;padding:30px 20px}
+    .logo-container{
+      text-align:center;margin-bottom:40px;padding:40px 30px;background:var(--branco);
+      border-radius:20px;box-shadow:0 8px 32px rgba(9,32,64,.15);border:2px solid var(--azul-secundaria);
+      transition:all 0.4s ease;
+    }
+    .logo-container:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(9,32,64,.2)}
+    .logo{max-width:350px;height:auto;margin:0 auto 20px auto;display:block}
+    .location-text{
+      color:var(--amarelo-acento);font-family:'Montserrat',sans-serif;font-weight:700;
+      font-size:22px;letter-spacing:3px;text-transform:uppercase;margin-top:15px
+    }
+    .header{
+      text-align:center;margin-bottom:40px;padding:40px 30px;
+      background:linear-gradient(135deg,var(--azul-principal) 0%, #0a2b4a 35%, var(--azul-escuro) 100%);
+      border-radius:20px;color:var(--branco);box-shadow:0 8px 32px rgba(9,32,64,.2);border:2px solid var(--azul-secundaria);
+      transition:all 0.4s ease;
+    }
+    .header:hover{transform:translateY(-1px);box-shadow:0 12px 40px rgba(9,32,64,.25)}
+    .header h1{font-family:'Montserrat',sans-serif;font-weight:700;font-size:44px;margin-bottom:15px;text-shadow:2px 2px 4px rgba(0,0,0,.3)}
+    .header p{font-size:22px;color:var(--azul-secundaria);font-weight:600}
+    .calculator-section{
+      background:var(--branco);padding:50px 40px;border-radius:20px;
+      box-shadow:0 8px 32px rgba(9,32,64,.15);margin-bottom:30px;border:2px solid var(--cinza-neutro);
+      transition:all 0.4s ease;
+    }
+    .calculator-section:hover{box-shadow:0 12px 40px rgba(9,32,64,.2)}
+    .section-title{
+      font-family:'Montserrat',sans-serif;font-weight:700;font-size:32px;color:var(--azul-principal);
+      margin-bottom:30px;padding-bottom:15px;border-bottom:4px solid var(--azul-secundaria);text-align:center;
+      background:linear-gradient(135deg,var(--azul-principal) 0%, #0a2b4a 50%, var(--azul-escuro) 100%);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text
+    }
+    .sub{font-family:'Montserrat',sans-serif;font-weight:700;font-size:26px;color:var(--azul-principal);margin:25px 0 15px;text-align:center}
+
+    .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:25px;margin-bottom:30px}
+    .grid-compact{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;margin-bottom:30px}
+
+    .form-group{display:flex;flex-direction:column}
+    .form-group label{font-family:'Montserrat',sans-serif;font-weight:600;font-size:17px;margin-bottom:8px;color:var(--azul-escuro)}
+    .hint{font-size:14px;color:#546e7a;margin:6px 0 0 2px;line-height:1.5}
+
+    .form-group input,.form-group select{
+      padding:16px 18px;border:3px solid var(--cinza-neutro);border-radius:12px;font-size:17px;background:var(--branco);
+      transition:all 0.3s ease;outline:none;
+      -webkit-appearance:none;
+      appearance:none;
+    }
+    .form-group input:focus,.form-group select:focus{
+      border-color:var(--azul-secundaria);
+      box-shadow:0 0 20px rgba(0,183,215,.25);
+      transform:translateY(-2px);
+    }
+    .form-group input:hover,.form-group select:hover{border-color:rgba(0,183,215,.6)}
+
+    .actions{display:flex;flex-wrap:wrap;gap:15px;justify-content:center;margin:30px 0}
+    .btn{
+      border:none;padding:18px 35px;border-radius:50px;font-weight:700;cursor:pointer;
+      transition:all 0.3s ease;font-family:'Montserrat',sans-serif;font-size:17px;
+      text-transform:uppercase;letter-spacing:1px;box-shadow:0 8px 25px rgba(0,0,0,.15);
+      position:relative;overflow:hidden;
+      min-width:180px;
+      touch-action:manipulation;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .btn::before{
+      content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);
+      transition:left 0.6s ease;
+    }
+    .btn:hover::before,.btn:active::before{left:100%}
+    .btn:active{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,0,0,.2)}
+    .btn-primary{background:linear-gradient(135deg,var(--amarelo-acento) 0%, #f5d000 100%);color:var(--azul-escuro);box-shadow:0 8px 25px rgba(236,194,3,.4)}
+    .btn-sec{background:linear-gradient(135deg,var(--azul-secundaria) 0%, #0099b8 100%);color:var(--branco)}
+    .btn-dark{background:linear-gradient(135deg,var(--azul-principal) 0%, var(--azul-escuro) 100%);color:var(--branco)}
+    .btn-ghost{background:var(--branco);border:2px solid var(--cinza-neutro);color:var(--azul-escuro);box-shadow:none}
+    .btn-ghost:hover{border-color:var(--azul-secundaria);box-shadow:0 4px 15px rgba(0,183,215,.1)}
+    .btn:disabled{opacity:0.6;cursor:not-allowed;transform:none!important}
+
+    .results{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:20px}
+    .card{
+      background:linear-gradient(135deg,var(--azul-principal) 0%, #0a2b4a 35%, var(--azul-escuro) 100%);
+      color:var(--branco);padding:28px 22px;border-radius:20px;text-align:center;
+      animation:fadeInScale .6s ease forwards;box-shadow:0 8px 25px rgba(9,32,64,.3);border:2px solid var(--azul-secundaria);
+      transition:all 0.3s ease;position:relative;overflow:hidden;
+    }
+    .card::before{
+      content:'';position:absolute;top:0;left:0;width:100%;height:100%;
+      background:linear-gradient(45deg,transparent 48%, rgba(0,183,215,0.1) 50%, transparent 52%);
+      transform:translateX(-100%);transition:transform 0.6s ease;
+    }
+    .card:hover::before,.card:active::before{transform:translateX(100%)}
+    .card:active{transform:translateY(-2px) scale(1.01);box-shadow:0 12px 35px rgba(9,32,64,.4)}
+    .card h3{font-family:'Montserrat',sans-serif;font-weight:600;font-size:17px;margin-bottom:12px;color:var(--azul-secundaria)}
+    .value{font-size:30px;font-weight:700;font-family:'Montserrat',sans-serif;color:var(--amarelo-acento);text-shadow:1px 1px 2px rgba(0,0,0,.3)}
+
+    .warning{
+      background:linear-gradient(135deg,rgba(236,194,3,.12),rgba(236,194,3,.18));
+      color:var(--azul-escuro);
+      padding:18px;border-radius:12px;margin:20px 0;font-weight:600;font-size:17px;text-align:left;
+      border:1.5px solid rgba(236,194,3,.45);border-left:6px solid var(--amarelo-acento);
+      box-shadow:0 4px 15px rgba(0,183,215,.06);display:none;
+      animation:slideIn 0.4s ease forwards;
+    }
+
+    .note{
+      margin-top:25px;padding:28px;
+      background:linear-gradient(135deg,var(--cinza-neutro) 0%, var(--branco) 100%);
+      border-radius:20px;border-left:6px solid var(--azul-secundaria);
+      box-shadow:0 4px 20px rgba(0,183,215,.1);
+      transition:all 0.3s ease;
+    }
+    .note:active{transform:translateX(2px);box-shadow:0 6px 25px rgba(0,183,215,.15)}
+    .note h3{font-family:'Montserrat',sans-serif;font-weight:700;font-size:24px;color:var(--azul-principal);margin-bottom:12px}
+
+    .historico-section{margin-top:35px}
+    .historico-section h3{font-family:'Montserrat',sans-serif;font-weight:700;font-size:24px;color:var(--azul-principal);margin-bottom:15px;text-align:center}
+    .historico-item{
+      background:var(--branco);padding:16px;border-radius:15px;border-left:4px solid var(--azul-secundaria);
+      display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:12px;
+      transition:all 0.3s ease;
+    }
+    .historico-item:active{transform:translateX(4px);box-shadow:0 4px 15px rgba(0,0,0,.12);border-left-color:var(--amarelo-acento)}
+    .historico-item strong{color:var(--azul-principal);font-family:'Montserrat',sans-serif}
+    .historico-item small{color:var(--azul-escuro);font-size:15px}
+    .delete-btn{
+      background:linear-gradient(135deg,#f44336,#d32f2f);color:var(--branco);border:none;
+      padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14px;transition:all 0.3s ease;
+      touch-action:manipulation;
+    }
+    .delete-btn:active{background:linear-gradient(135deg,#d32f2f,#b71c1c);transform:scale(0.98)}
+
+    .analise-item{padding:14px;border-radius:10px;margin-bottom:12px;font-size:17px;line-height:1.6;transition:all 0.3s ease}
+    .analise-item:active{transform:translateX(2px)}
+    .analise-success{background:linear-gradient(135deg,#e8f5e8,#f1f8e9);border-left:4px solid #4caf50}
+    .analise-warning{background:linear-gradient(135deg,#fff3e0,#fef7e0);border-left:4px solid #ff9800}
+    .analise-error{background:linear-gradient(135deg,#ffebee,#fce4ec);border-left:4px solid #f44336}
+    .analise-info{background:linear-gradient(135deg,var(--cinza-neutro),var(--branco));border-left:4px solid var(--azul-secundaria)}
+    .analise-purple{background:linear-gradient(135deg,var(--cinza-neutro),var(--branco));border-left:4px solid var(--azul-principal)}
+
+    .tabs{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+    .tab{
+      padding:12px 18px;border-radius:25px;border:2px solid var(--cinza-neutro);
+      background:var(--branco);cursor:pointer;font-weight:700;
+      transition:all 0.3s ease;position:relative;overflow:hidden;
+      touch-action:manipulation;font-size:16px;
+    }
+    .tab::before{
+      content:'';position:absolute;top:0;left:0;width:100%;height:100%;
+      background:var(--azul-secundaria);transform:scaleX(0);
+      transform-origin:left;transition:transform 0.3s ease;z-index:-1;
+    }
+    .tab.active{
+      background:var(--azul-secundaria);color:var(--branco);
+      border-color:var(--azul-secundaria);transform:translateY(-2px);
+      box-shadow:0 4px 15px rgba(0,183,215,.3);
+    }
+    .tab:not(.active):active::before{transform:scaleX(1)}
+    .tab:not(.active):active{color:var(--branco)}
+
+    table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #e0e0e0;border-radius:12px;overflow:hidden;box-shadow:0 4px 15px rgba(0,0,0,.08)}
+    th,td{padding:12px 14px;border-bottom:1px solid #eee;text-align:left;font-size:16px;transition:background-color 0.2s ease}
+    thead th{background:linear-gradient(135deg,#f3f6f9,#fafbfc);font-weight:700;color:#2c3e50}
+    tbody tr:active{background-color:rgba(0,183,215,.08)}
+    tbody tr:last-child td{border-bottom:none}
+    .right{text-align:right}
+
+    .chip-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .chip{
+      border:2px solid var(--azul-secundaria);
+      background:var(--branco);
+      color:var(--azul-secundaria);
+      border-radius:20px;
+      padding:8px 14px;
+      font-weight:700;cursor:pointer;transition:all 0.2s ease;user-select:none;
+      position:relative;overflow:hidden;font-size:15px;
+      touch-action:manipulation;
+    }
+    .chip::before{
+      content:'';position:absolute;top:0;left:0;width:100%;height:100%;
+      background:var(--azul-secundaria);transform:scaleX(0);
+      transform-origin:center;transition:transform 0.2s ease;z-index:-1;
+    }
+    .chip:active::before,.chip.active::before{transform:scaleX(1)}
+    .chip:active,.chip.active{color:var(--branco);transform:scale(0.98)}
+
+    .tips{
+      background:linear-gradient(135deg,var(--cinza-neutro) 0%, var(--branco) 100%);
+      border-left:6px solid var(--azul-secundaria);padding:35px;margin-top:40px;border-radius:20px;
+      box-shadow:0 4px 20px rgba(0,183,215,.1);transition:all 0.3s ease;
+    }
+    .tips:active{transform:translateY(-1px);box-shadow:0 8px 30px rgba(0,183,215,.15)}
+    .tips h3{font-family:'Montserrat',sans-serif;font-weight:700;font-size:26px;color:var(--azul-principal);margin-bottom:20px}
+    .tips-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+    .tips-category h4{color:var(--azul-secundaria);margin-bottom:10px;font-family:'Montserrat',sans-serif;font-weight:600;font-size:18px}
+    .tips ul{margin-left:25px}
+    .tips li{margin-bottom:12px;color:var(--azul-escuro);font-size:17px;line-height:1.7;transition:color 0.2s ease}
+    .tips li:active{color:var(--azul-principal)}
+    .tips strong{color:var(--azul-secundaria);font-weight:700}
+    .prospera-tip{
+      margin-top:30px;padding:20px;
+      background:linear-gradient(135deg,var(--azul-principal) 0%, var(--azul-escuro) 100%);
+      color:white;border-radius:15px;text-align:center;transition:all 0.3s ease;
+    }
+    .prospera-tip:active{transform:scale(1.01);box-shadow:0 8px 25px rgba(9,32,64,.3)}
+    .prospera-tip h4{color:var(--amarelo-acento);margin-bottom:15px;font-family:'Montserrat',sans-serif}
+
+    .checklist{margin-top:20px;padding:20px;background:var(--branco);border-radius:15px;border:2px solid var(--azul-secundaria)}
+    .checklist-item{display:flex;align-items:center;padding:12px;border-radius:8px;margin-bottom:8px;transition:all 0.2s ease;cursor:pointer}
+    .checklist-item:hover{background:rgba(0,183,215,.05)}
+    .checklist-item input[type="checkbox"]{width:24px;height:24px;margin-right:12px;cursor:pointer;accent-color:var(--azul-secundaria)}
+    .checklist-item label{cursor:pointer;font-size:16px;user-select:none}
+    .checklist-item.checked{background:rgba(76,175,80,.1)}
+
+    .chart-container{margin-top:25px;padding:30px;background:var(--branco);border-radius:15px;box-shadow:0 4px 15px rgba(0,0,0,.08)}
+    .chart-container h4{font-family:'Montserrat',sans-serif;font-weight:700;font-size:20px;color:var(--azul-principal);margin-bottom:20px;text-align:center}
+    canvas{max-height:350px}
+
+    @keyframes fadeInScale{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+    @keyframes slideIn{from{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}
+
+    @media (max-width:768px){
+      body{font-size:16px}
+      .container{padding:20px 15px}
+      .calculator-section{padding:25px 20px}
+      .header{padding:30px 20px}
+      .header h1{font-size:28px}
+      .header p{font-size:18px}
+      .section-title{font-size:24px}
+      .sub{font-size:22px}
+      .form-grid{grid-template-columns:1fr;gap:18px}
+      .grid-compact{grid-template-columns:1fr;gap:15px}
+      .actions{flex-direction:column;align-items:stretch;gap:12px}
+      .btn{width:100%;padding:16px 25px;font-size:16px;min-width:auto}
+      .logo{max-width:260px}
+      .location-text{font-size:16px;letter-spacing:2px}
+      .results{grid-template-columns:1fr;gap:15px}
+      .card{padding:22px 18px}
+      .card .value{font-size:26px}
+      .tips{padding:25px 20px}
+      .tips-grid{grid-template-columns:1fr}
+      .tips h3{font-size:22px}
+      .note{padding:20px}
+      .note h3{font-size:20px}
+      .historico-item{flex-direction:column;align-items:flex-start;gap:10px}
+      .delete-btn{align-self:flex-end}
+      table{font-size:14px}
+      th,td{padding:10px 8px}
+      canvas{max-height:250px}
+    }
+    @media (max-width:480px){
+      .container{padding:15px 10px}
+      .calculator-section{padding:20px 15px}
+      .header{padding:25px 15px}
+      .header h1{font-size:24px}
+      .header p{font-size:16px}
+      .section-title{font-size:20px}
+      .sub{font-size:19px}
+      .form-group label{font-size:16px}
+      .form-group input,.form-group select{padding:14px 16px;font-size:16px}
+      .logo{max-width:220px}
+      .location-text{font-size:14px;letter-spacing:1px}
+      .btn{padding:14px 20px;font-size:15px}
+      .card h3{font-size:15px}
+      .card .value{font-size:24px}
+      .tips{padding:20px 15px}
+      .tips h3{font-size:20px}
+      .tips li{font-size:16px}
+    }
+
+    @media print{
+      *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+      body{background:#fff}
+      .logo-container,.actions,.tips,.historico-section,#simulacao-canais,#checklist-custos,#grafico-sensibilidade{display:none !important}
+      .calculator-section{box-shadow:none;border:1px solid #ddd}
+      .card{background:#fff;color:#000;border:1px solid #ddd;box-shadow:none;animation:none;transform:none}
+      .card h3{color:#000;text-shadow:none}
+      .value{color:#000;text-shadow:none}
+      .warning{background:#fff;border:1px solid #ddd}
+      @page{size:A4;margin:12mm}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo-container">
+      <img id="logoTopo" class="logo" src="https://lh3.googleusercontent.com/d/1x5sNkC9vd7CI78y0xdkWvgoadxPEMcIf=w800" alt="Prospera Rio - Logomarca" />
+      <div class="location-text">MARÉ • JACAREZINHO</div>
+    </div>
+
+    <div class="header">
+      <h1>Calculadora de Precificação</h1>
+      <p>Preço certo, margem saudável e competitividade com método.</p>
+    </div>
+
+    <div class="calculator-section" id="checklist-custos">
+      <h2 class="section-title">Checklist: Não esqueça nenhum custo!</h2>
+      <p style="text-align:center;color:#546e7a;margin-bottom:15px">Marque os custos que você já incluiu no cálculo antes de prosseguir:</p>
+      
+      <div class="checklist">
+        <div class="checklist-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox" id="check1" onchange="handleCheckboxChange(this)">
+          <label for="check1">Matéria-prima e insumos diretos</label>
+        </div>
+        <div class="checklist-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox" id="check2" onchange="handleCheckboxChange(this)">
+          <label for="check2">Embalagem e etiquetas</label>
+        </div>
+        <div class="checklist-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox" id="check3" onchange="handleCheckboxChange(this)">
+          <label for="check3">Tempo de produção (mão de obra)</label>
+        </div>
+        <div class="checklist-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox" id="check4" onchange="handleCheckboxChange(this)">
+          <label for="check4">Frete/entrega ao cliente</label>
+        </div>
+        <div class="checklist-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox" id="check5" onchange="handleCheckboxChange(this)">
+          <label for="check5">Perdas, quebras e desperdícios</label>
+        </div>
+        <div class="checklist-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox" id="check6" onchange="handleCheckboxChange(this)">
+          <label for="check6">Pró-labore (seu salário)</label>
+        </div>
+        <div class="checklist-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox" id="check7" onchange="handleCheckboxChange(this)">
+          <label for="check7">Aluguel, energia e água</label>
+        </div>
+        <div class="checklist-item" onclick="toggleCheck(this, event)">
+          <input type="checkbox" id="check8" onchange="handleCheckboxChange(this)">
+          <label for="check8">Internet, telefone e divulgação</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="calculator-section">
+      <h2 class="section-title">Parâmetros do Produto/Serviço</h2>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="custoTotal">Custo unitário (R$)</label>
+          <input type="text" id="custoTotal" inputmode="decimal" placeholder="Ex.: 10,00">
+          <div class="hint">Tudo que você gasta para produzir 1 unidade.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="margemLucro">Margem desejada (%)</label>
+          <input type="text" id="margemLucro" inputmode="decimal" placeholder="Ex.: 30">
+          <div class="hint">Percentual de lucro depois de impostos e taxas.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="impostos">Impostos sobre o preço (%)</label>
+          <input type="text" id="impostos" inputmode="decimal" value="6,65" placeholder="Ex.: 6,65">
+          <div class="hint">Alíquota média do regime (Simples/ISS etc.).</div>
+        </div>
+
+        <div class="form-group">
+          <label for="comissao">Comissão/Taxa do canal (%)</label>
+          <input type="text" id="comissao" inputmode="decimal" value="0" placeholder="Ex.: 4,50">
+          <div class="hint">Preenchida automaticamente ao escolher um meio de pagamento.</div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="custoFixoMensal">Custo fixo mensal (R$)</label>
+          <input type="text" id="custoFixoMensal" inputmode="decimal" value="0" placeholder="Ex.: 4.000,00">
+          <div class="hint">Aluguel, energia, Internet, salários, contabilidade, pró-labore.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="vendaMensal">Venda estimada/mês (un.)</label>
+          <input type="text" id="vendaMensal" inputmode="numeric" value="100" placeholder="Ex.: 100">
+          <div class="hint">Quantas unidades pretende vender por mês.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="prazoMedio">Prazo médio de recebimento (dias)</label>
+          <input type="text" id="prazoMedio" inputmode="numeric" value="0" placeholder="Ex.: 28">
+          <div class="hint">Tempo até o dinheiro cair na conta. Gera custo financeiro.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="inadimplencia">Taxa de inadimplência (%)</label>
+          <input type="text" id="inadimplencia" inputmode="decimal" value="0" placeholder="Ex.: 2,0">
+          <div class="hint">Percentual médio de vendas que não recebem.</div>
+        </div>
+      </div>
+
+      <div class="sub">Configurações Adicionais</div>
+      <div class="grid-compact">
+        <div class="form-group">
+          <label for="custoFinanceiroMes">% custo financeiro ao mês</label>
+          <input type="text" id="custoFinanceiroMes" inputmode="decimal" value="1,00" placeholder="Ex.: 1,00">
+          <div class="hint">Estimativa de juros/custo do capital por mês.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="desconto">Desconto máximo (%)</label>
+          <input type="text" id="desconto" inputmode="decimal" value="0" placeholder="Ex.: 10">
+          <div class="hint">Percentual máximo que pretende conceder.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="tipoCalculo">Interpretação da margem</label>
+          <select id="tipoCalculo">
+            <option value="margem">Margem sobre receita líquida</option>
+            <option value="markup">Markup sobre custo</option>
+          </select>
+          <div class="hint">Recomendado: "Margem sobre receita líquida".</div>
+        </div>
+
+        <div class="form-group">
+          <label for="categoria">Categoria do negócio</label>
+          <select id="categoria">
+            <option value="">Selecione</option>
+            <option value="alimentacao">Alimentação e Bebidas</option>
+            <option value="vestuario">Vestuário e Calçados</option>
+            <option value="beleza">Beleza e Estética</option>
+            <option value="farmacia">Farmácia e Saúde</option>
+            <option value="acessorios">Acessórios e Bijuterias</option>
+            <option value="papelaria">Papelaria e Material Escolar</option>
+            <option value="casa">Casa e Decoração</option>
+            <option value="eletronicos">Eletrônicos e Informática</option>
+            <option value="automotivo">Automotivo</option>
+            <option value="artesanato">Artesanato</option>
+            <option value="servicos">Serviços</option>
+            <option value="consultoria">Consultoria/Educação</option>
+            <option value="pet">Pet Shop</option>
+            <option value="construcao">Material de Construção</option>
+            <option value="eventos">Festas e Eventos</option>
+            <option value="outro">Outro</option>
+          </select>
+          <div class="hint">Opcional. Referência de margem típica do setor.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="concorrencia">Preço de concorrente (R$)</label>
+          <input type="text" id="concorrencia" inputmode="decimal" placeholder="Ex.: 150,00">
+          <div class="hint">Preço de referência do mercado para comparação.</div>
+        </div>
+      </div>
+
+      <div class="sub">Meios de pagamento</div>
+      <div class="grid-compact">
+        <div class="form-group">
+          <label for="meioPagamento">Forma prevista</label>
+          <select id="meioPagamento" aria-describedby="helpMeio">
+            <option value="pix">PIX</option>
+            <option value="debito">Cartão Débito</option>
+            <option value="credito_avista">Cartão Crédito à vista</option>
+            <option value="credito_parcelado">Cartão Crédito parcelado</option>
+            <option value="link_pagamento">Link de pagamento</option>
+            <option value="gateway">Gateway/Intermediador</option>
+            <option value="shopee">Shopee</option>
+            <option value="mercado_livre">Mercado Livre</option>
+            <option value="ifood">iFood</option>
+            <option value="amazon">Amazon</option>
+            <option value="magalu">Magalu</option>
+            <option value="americanas">Americanas</option>
+            <option value="casas_bahia">Casas Bahia (Via)</option>
+            <option value="shein">Shein</option>
+            <option value="netshoes">Netshoes</option>
+            <option value="dafiti">Dafiti</option>
+            <option value="elo7">Elo7</option>
+            <option value="carrefour">Carrefour</option>
+            <option value="rappi">Rappi</option>
+            <option value="outro">Outro</option>
+          </select>
+          <div id="helpMeio" class="hint">Ao escolher, a taxa abaixo é preenchida automaticamente. Edite se seu contrato for diferente.</div>
+        </div>
+        <div class="form-group">
+          <label for="taxaPagamento">% taxa do meio</label>
+          <input type="text" id="taxaPagamento" inputmode="decimal" value="0" placeholder="Ex.: 3,50">
+          <div class="hint">Se necessário, ajuste manualmente.</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-primary" onclick="calcular()">Calcular preço de venda</button>
+        <button class="btn btn-sec" onclick="salvarCalculo()">Salvar cálculo</button>
+        <button class="btn btn-dark" onclick="exportarPDF()">Gerar PDF</button>
+        <button class="btn btn-ghost" onclick="limparCampos()">Limpar</button>
+      </div>
+
+      <div id="warning" class="warning" role="alert" aria-live="polite"></div>
+      <div id="results" class="results"></div>
+
+      <div id="analise" class="note" style="display:none">
+        <h3>Análise de viabilidade</h3>
+        <div id="analise-content"></div>
+      </div>
+
+      <div class="historico-section">
+        <h3>Histórico de cálculos</h3>
+        <div id="historico-list" style="display:grid;gap:10px"></div>
+      </div>
+    </div>
+
+    <div class="calculator-section" id="grafico-sensibilidade" style="display:none">
+      <h2 class="section-title">Análise de Sensibilidade: Volume x Lucro</h2>
+      <p style="text-align:center;color:#546e7a;margin-bottom:15px">
+        Veja como seu lucro mensal varia conforme o volume de vendas
+      </p>
+      <div class="chart-container">
+        <canvas id="chartLucro"></canvas>
+      </div>
+      <div style="text-align:center;margin-top:20px">
+        <p style="font-size:16px;color:#546e7a">
+          <strong>Ponto de Equilíbrio:</strong> <span id="peTexto" style="color:var(--azul-principal);font-weight:700"></span>
+        </p>
+      </div>
+    </div>
+
+    <div class="calculator-section" id="simulacao-canais">
+      <h2 class="section-title">Simulação por canal</h2>
+      <p style="text-align:center;color:#455a64;margin-bottom:10px">
+        Ajuste taxas por canal e compare preço, lucro e ponto de equilíbrio.
+      </p>
+
+      <div class="tabs" id="canalTabs">
+        <button class="tab active" data-canal="padrao">Padrão</button>
+        <button class="tab" data-canal="loja_fisica">Loja física</button>
+        <button class="tab" data-canal="instagram">Instagram/WhatsApp</button>
+        <button class="tab" data-canal="marketA">Marketplace A</button>
+        <button class="tab" data-canal="marketB">Marketplace B</button>
+      </div>
+
+      <div id="canalConfigs" class="form-grid"></div>
+
+      <div class="actions">
+        <button class="btn btn-sec" onclick="simularTodosCanais()">Simular por canal</button>
+        <button class="btn btn-ghost" onclick="exportarTabelaCSV()">Exportar CSV</button>
+      </div>
+
+      <div id="tabelaCanaisWrap" style="display:none;margin-top:20px">
+        <table id="tabelaCanais">
+          <thead>
+            <tr>
+              <th>Canal</th>
+              <th class="right">Preço</th>
+              <th class="right">Lucro un.</th>
+              <th class="right">Margem líquida</th>
+              <th class="right">PE (un./mês)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="calculator-section tips">
+      <h3>Diretrizes de precificação avançada</h3>
+      <div class="tips-grid">
+        <div class="tips-category">
+          <h4>Componentes do Custo</h4>
+          <ul>
+            <li><strong>Matéria-prima:</strong> Insumos diretos.</li>
+            <li><strong>Mão de obra:</strong> Tempo × valor/hora.</li>
+            <li><strong>Custos fixos:</strong> Aluguel, energia, salários.</li>
+            <li><strong>Custos variáveis:</strong> Embalagens, frete.</li>
+            <li><strong>Desperdícios:</strong> Perdas no processo.</li>
+          </ul>
+        </div>
+        <div class="tips-category">
+          <h4>Margens por Setor</h4>
+          <ul>
+            <li><strong>Farmácia:</strong> 20–35%.</li>
+            <li><strong>Acessórios:</strong> 60–150%.</li>
+            <li><strong>Papelaria:</strong> 30–50%.</li>
+            <li><strong>Eletrônicos:</strong> 15–30%.</li>
+            <li><strong>Casa/Decoração:</strong> 40–70%.</li>
+          </ul>
+        </div>
+        <div class="tips-category">
+          <h4>Fatores de Risco</h4>
+          <ul>
+            <li><strong>Sazonalidade:</strong> Ajuste estoque/preço.</li>
+            <li><strong>Perecibilidade:</strong> Margem maior.</li>
+            <li><strong>Concorrência:</strong> Pesquise regularmente.</li>
+            <li><strong>Inadimplência:</strong> Inclua no preço.</li>
+            <li><strong>Prazo de pagamento:</strong> Custo financeiro.</li>
+          </ul>
+        </div>
+        <div class="tips-category">
+          <h4>Estratégias de Preço</h4>
+          <ul>
+            <li><strong>Preço psicológico:</strong> R$ 9,90 vs R$ 10,00.</li>
+            <li><strong>Pacotes/combo:</strong> Maior valor percebido.</li>
+            <li><strong>Desconto progressivo:</strong> Motivar compra.</li>
+            <li><strong>Preço âncora:</strong> Produto premium.</li>
+            <li><strong>Teste A/B:</strong> Diferentes preços.</li>
+          </ul>
+        </div>
+      </div>
+
+      <details class="note" style="margin-top:24px">
+        <summary style="font-weight:700;cursor:pointer">Glossário essencial</summary>
+        <div style="margin-top:10px">
+          <p><strong>Receita líquida (R<sub>liq</sub>):</strong> preço de venda menos impostos, comissões e inadimplência.</p>
+          <p><strong>Margem líquida:</strong> lucro dividido pela receita líquida (após impostos e taxas).</p>
+          <p><strong>Contribuição unitária:</strong> receita líquida menos custos variáveis (sem custo fixo rateado).</p>
+          <p><strong>Ponto de equilíbrio (PE):</strong> custo fixo mensal ÷ contribuição unitária.</p>
+          <p><strong>Markup:</strong> multiplicador aplicado sobre o custo para chegar ao preço.</p>
+        </div>
+      </details>
+
+      <div class="prospera-tip">
+        <h4>Dica da Prospera Rio</h4>
+        <p><strong>Revise seus preços mensalmente.</strong> Custos mudam, a concorrência se move e sua experiência aumenta. Use esta calculadora como ferramenta de gestão contínua.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const brl = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+    const pctFmt = (v)=> (isFinite(v)? v.toFixed(1)+'%' : '—');
+    const toInputBR = n => (Number.isFinite(+n) ? (+n).toFixed(2).replace('.',',') : String(n));
+
+    function parseLocaleNumber(raw){
+      if (raw==null) return 0; 
+      let v=String(raw).trim();
+      v=v.replace(/\s|R\$/g,'');
+      if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(v)){
+        v=v.replace(/\./g,'').replace(',','.');
+      } else if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(v)){
+        v=v.replace(/,/g,'');
+      } else if(v.includes(',') && !v.includes('.')){
+        v=v.replace(',','.');
+      } else if(v.indexOf('.')!==-1){
+        const p=v.split('.');
+        const last=p[p.length-1];
+        if(last.length===3 && p.slice(0,-1).every(x=>x.length<=3)) { v=p.join(''); }
+      }
+      v=v.replace(/[^\d.-]/g,''); 
+      const n=parseFloat(v); 
+      return Number.isFinite(n)? n : 0;
+    }
+    function num(id){const el=document.getElementById(id);return parseLocaleNumber(el?el.value:0)}
+    function val(id){return document.getElementById(id).value}
+    function byId(id){return document.getElementById(id)}
+    function showWarn(msg){const w=byId('warning');w.innerHTML=`<strong>Atenção:</strong> ${msg}`;w.style.display='block'}
+    function hideWarn(){byId('warning').style.display='none'}
+
+    function toggleCheck(item, event){
+      if(event && event.target.tagName === 'INPUT') return;
+      const checkbox = item.querySelector('input[type="checkbox"]');
+      checkbox.checked = !checkbox.checked;
+      item.classList.toggle('checked', checkbox.checked);
+    }
+    
+    function handleCheckboxChange(checkbox){
+      const item = checkbox.closest('.checklist-item');
+      item.classList.toggle('checked', checkbox.checked);
+    }
+
+    const paymentPresets = {
+      pix:0.00, debito:1.50, credito_avista:3.00, credito_parcelado:4.50, 
+      link_pagamento:3.50, gateway:2.90,
+      shopee:14.00, mercado_livre:16.00, ifood:23.00, amazon:15.00, 
+      magalu:16.00, americanas:16.00, casas_bahia:16.00, shein:18.00, 
+      netshoes:16.00, dafiti:20.00, elo7:14.00, carrefour:16.00, 
+      rappi:20.00, outro:0.00
+    };
+
+    const margensSugeridas = {
+      'alimentacao':'25–40%','vestuario':'50–100%','beleza':'40–80%','farmacia':'20–35%','acessorios':'60–150%',
+      'papelaria':'30–50%','casa':'40–70%','eletronicos':'15–30%','automotivo':'25–45%','artesanato':'100–300%',
+      'servicos':'30–60%','consultoria':'50–200%','pet':'35–60%','construcao':'20–40%','eventos':'40–100%'
+    };
+
+    let chartInstance = null;
+
+    function coletarParametros(){
+      const custoTotal=num('custoTotal');
+      const margemLucro=num('margemLucro');
+      const impostos=num('impostos')/100;
+
+      const vCom = byId('comissao').value.trim();
+      const comissao = (vCom === '' ? num('taxaPagamento') : parseLocaleNumber(vCom)) / 100;
+
+      const custoFixoMensal=num('custoFixoMensal');
+      const vendaMensal=Math.max(1, num('vendaMensal') || 1);
+      const prazoMedio=num('prazoMedio');
+      const inadimplencia=num('inadimplencia')/100;
+      const custoFinMes=num('custoFinanceiroMes')/100;
+      const desconto=num('desconto')/100;
+      const tipoCalculo=val('tipoCalculo');
+      const categoria=val('categoria');
+      const concorrencia=num('concorrencia');
+
+      if(custoTotal<=0) return {valido:false,msg:'Informe um custo unitário válido.'};
+      if(margemLucro<=0) return {valido:false,msg:'Informe uma margem desejada válida.'};
+      if((impostos+comissao+inadimplencia)>=1) return {valido:false,msg:'Impostos + comissão + inadimplência não podem somar 100% ou mais.'};
+
+      return {valido:true,custoTotal,margemLucro,impostos,comissao,custoFixoMensal,vendaMensal,prazoMedio,
+              inadimplencia,custoFinMes,desconto,tipoCalculo,categoria,concorrencia};
+    }
+
+    function calcularPreco(p){
+      const {custoTotal,margemLucro,impostos,comissao,custoFixoMensal,vendaMensal,prazoMedio,inadimplencia,custoFinMes,desconto,tipoCalculo}=p;
+
+      const custoFixoPorProduto = vendaMensal>0 ? (custoFixoMensal/vendaMensal) : 0;
+      const C = custoTotal + custoFixoPorProduto;
+
+      let RliqAlvo;
+      if (tipoCalculo==='markup') RliqAlvo = C*(1+margemLucro/100);
+      else                        RliqAlvo = C/(1-margemLucro/100);
+
+      if (RliqAlvo <= 0 || !isFinite(RliqAlvo)) {
+        showWarn('Parâmetros geraram receita líquida inválida. Revise margem e custos.');
+        return null;
+      }
+
+      let P = RliqAlvo/(1 - (impostos+comissao+inadimplencia));
+
+      if (prazoMedio>0 && custoFinMes>0){
+        const fator = (prazoMedio/30)*custoFinMes;
+        P = P*(1+fator);
+      }
+
+      const totalTaxas = impostos+comissao+inadimplencia;
+      const RliqReal = P*(1-totalTaxas);
+      const lucroUnit = RliqReal - C;
+      const margemLiq = (RliqReal>0)? (lucroUnit/RliqReal)*100 : 0;
+
+      const Pdesc = P*(1-desconto);
+      const Rdesc = Pdesc*(1-totalTaxas);
+      const lucroDesc = Rdesc - C;
+      const margemDesc = (Rdesc>0)? (lucroDesc/Rdesc)*100 : 0;
+
+      const receitaMensal = P*vendaMensal;
+      const lucroMensal = lucroUnit*vendaMensal;
+
+      const contribuicaoUnit = RliqReal - custoTotal;
+      const peUnid = (contribuicaoUnit>0)? Math.ceil(custoFixoMensal/contribuicaoUnit) : Infinity;
+
+      return {preco:P,lucroUnit,margemLiq,precoComDesconto:Pdesc,margemLiqComDesconto:margemDesc,
+              receitaMensal,lucroMensal,peUnid,custoFixoPorProduto,RliqReal,contribuicaoUnit};
+    }
+
+    function gerarGraficoSensibilidade(params, resultado){
+      const {custoFixoMensal} = params;
+      const {contribuicaoUnit, peUnid} = resultado;
+
+      if (!contribuicaoUnit || contribuicaoUnit <= 0) return;
+
+      const volumes = [];
+      const lucros = [];
+      const minVol = Math.max(1, Math.floor(peUnid * 0.3));
+      const maxVol = Math.ceil(peUnid * 2.5);
+
+      for(let vol = minVol; vol <= maxVol; vol += Math.ceil((maxVol-minVol)/20)){
+        volumes.push(vol);
+        const lucroMes = (contribuicaoUnit * vol) - custoFixoMensal;
+        lucros.push(lucroMes);
+      }
+
+      if(chartInstance) chartInstance.destroy();
+
+      const ctx = byId('chartLucro').getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: volumes,
+          datasets: [{
+            label: 'Lucro Mensal (R$)',
+            data: lucros,
+            borderColor: '#00B7D7',
+            backgroundColor: 'rgba(0,183,215,0.1)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.4,
+            pointRadius: 4,
+            pointHoverRadius: 6
+          },{
+            label: 'Ponto de Equilíbrio',
+            data: volumes.map(() => 0),
+            borderColor: '#ECC203',
+            borderWidth: 2,
+            borderDash: [10, 5],
+            pointRadius: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top'
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return context.dataset.label + ': ' + brl.format(context.parsed.y);
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: 'Volume de Vendas (unidades/mês)',
+                font: {size: 14, weight: 'bold'}
+              }
+            },
+            y: {
+              title: {
+                display: true,
+                text: 'Lucro Mensal (R$)',
+                font: {size: 14, weight: 'bold'}
+              },
+              ticks: {
+                callback: function(value) {
+                  return brl.format(value);
+                }
+              }
+            }
+          }
+        }
+      });
+
+      byId('peTexto').textContent = isFinite(peUnid) ? `${peUnid} unidades/mês` : 'N/A';
+      byId('grafico-sensibilidade').style.display = 'block';
+    }
+
+    function calcular(){
+      const params=coletarParametros();
+      if(!params.valido){showWarn(params.msg);return}
+      hideWarn();
+
+      const r=calcularPreco(params);
+      if(!r || !isFinite(r.preco)||isNaN(r.preco)){
+        showWarn('Parâmetros geraram resultado inválido. Revise percentuais e valores.');
+        return;
+      }
+
+      byId('results').innerHTML = `
+        <div class="card"><h3>Preço de Venda</h3><div class="value">${brl.format(r.preco)}</div></div>
+        <div class="card"><h3>Lucro por Unidade</h3><div class="value">${brl.format(r.lucroUnit)}</div></div>
+        <div class="card"><h3>Margem Líquida</h3><div class="value">${pctFmt(r.margemLiq)}</div></div>
+        <div class="card"><h3>Receita Mensal</h3><div class="value">${brl.format(r.receitaMensal)}</div></div>
+        <div class="card"><h3>Lucro Mensal</h3><div class="value">${brl.format(r.lucroMensal)}</div></div>
+        <div class="card"><h3>Ponto de Equilíbrio (un.)</h3><div class="value">${isFinite(r.peUnid)? r.peUnid : '—'}</div></div>
+        ${params.desconto>0 ? `
+          <div class="card"><h3>Preço com Desconto</h3><div class="value">${brl.format(r.precoComDesconto)}</div></div>
+          <div class="card"><h3>Margem com Desconto</h3><div class="value">${pctFmt(r.margemLiqComDesconto)}</div></div>
+        ` : '' }
+      `;
+
+      const A=[];
+      if (r.margemLiq<10) A.push(`<div class="analise-item analise-error"><strong>Margem baixa.</strong> Revise custos, preço ou canal.</div>`);
+      else if (r.margemLiq>80) A.push(`<div class="analise-item analise-warning"><strong>Margem muito alta.</strong> Valide a aceitação do preço e reforce narrativa de valor.</div>`);
+      else A.push(`<div class="analise-item analise-success"><strong>Margem saudável.</strong> Patamar adequado para escalar com segurança.</div>`);
+
+      if (params.categoria && margensSugeridas[params.categoria]){
+        A.push(`<div class="analise-item analise-info"><strong>Referência do setor.</strong> Margem típica: ${margensSugeridas[params.categoria]}.</div>`);
+      }
+      if (r.custoFixoPorProduto>0){
+        A.push(`<div class="analise-item analise-purple"><strong>Custo fixo unitário.</strong> ${brl.format(r.custoFixoPorProduto)} por unidade (base: ${params.vendaMensal} un./mês).</div>`);
+      }
+      if (params.concorrencia>0){
+        const dif=((r.preco-params.concorrencia)/params.concorrencia)*100;
+        if (Math.abs(dif)<10) A.push(`<div class="analise-item analise-success"><strong>Preço competitivo.</strong> Alinhado ao mercado.</div>`);
+        else if (dif>10) A.push(`<div class="analise-item analise-warning"><strong>Preço acima.</strong> ~${dif.toFixed(1)}% — reforce valor percebido.</div>`);
+        else A.push(`<div class="analise-item analise-info"><strong>Preço abaixo.</strong> ~${Math.abs(dif).toFixed(1)}% — espaço para margem.</div>`);
+      }
+      if (r.lucroMensal>params.custoFixoMensal){
+        A.push(`<div class="analise-item analise-success"><strong>Negócio viável.</strong> Lucro mensal ${brl.format(r.lucroMensal)} cobre custos fixos ${brl.format(params.custoFixoMensal)}.</div>`);
+      } else if (params.custoFixoMensal>0){
+        const falta=params.custoFixoMensal-r.lucroMensal;
+        A.push(`<div class="analise-item analise-error"><strong>Atenção.</strong> Faltam ${brl.format(falta)} para cobrir custos fixos mensais.</div>`);
+      }
+      byId('analise-content').innerHTML=`<div style="display:grid;gap:12px">${A.join('')}</div>`;
+      byId('analise').style.display='block';
+
+      if (params.desconto>0 && r.margemLiqComDesconto<5){
+        showWarn(`Com o desconto aplicado, a margem líquida cai para ${pctFmt(r.margemLiqComDesconto)}. Evite conceder este desconto.`);
+      }
+
+      gerarGraficoSensibilidade(params, r);
+    }
+
+    function salvarCalculo(){
+      const p=coletarParametros(); 
+      if(!p.valido){showWarn(p.msg);return}
+      const r=calcularPreco(p);
+      if(!r) return;
+      const dados={
+        data:new Date().toLocaleDateString('pt-BR'),
+        custoTotal:p.custoTotal,
+        margemLucro:p.margemLucro,
+        categoria:p.categoria||'Sem categoria',
+        precoCalculado:brl.format(r.preco)
+      };
+      let hist=JSON.parse(localStorage.getItem('calculadoraHistoricoV3')||'[]');
+      hist.unshift(dados); 
+      hist=hist.slice(0,10);
+      localStorage.setItem('calculadoraHistoricoV3',JSON.stringify(hist));
+      atualizarHistorico(); 
+      alert('Cálculo salvo com sucesso.');
+    }
+
+    function atualizarHistorico(){
+      const list=byId('historico-list'); 
+      const hist=JSON.parse(localStorage.getItem('calculadoraHistoricoV3')||'[]');
+      if(!hist.length){
+        list.innerHTML='<p style="color:#666;font-style:italic;text-align:center">Nenhum cálculo salvo ainda.</p>';
+        return;
+      }
+      list.innerHTML=hist.map((it,idx)=>`
+        <div class="historico-item">
+          <div>
+            <strong>${it.data}</strong> — ${it.categoria}<br>
+            <small>Custo: R$ ${it.custoTotal} | Margem: ${it.margemLucro}% | Preço: ${it.precoCalculado}</small>
+          </div>
+          <button class="delete-btn" onclick="removerHistorico(${idx})">Remover</button>
+        </div>`).join('');
+    }
+
+    function removerHistorico(i){
+      let hist=JSON.parse(localStorage.getItem('calculadoraHistoricoV3')||'[]');
+      hist.splice(i,1); 
+      localStorage.setItem('calculadoraHistoricoV3',JSON.stringify(hist)); 
+      atualizarHistorico();
+    }
+
+    function exportarPDF(){window.print()}
+    
+    function limparCampos(){
+      if(!confirm('Tem certeza que deseja limpar todos os campos?')) return;
+      document.querySelectorAll('input').forEach(inp=>{
+        if (inp.id==='impostos') inp.value='6,65';
+        else if (['comissao','taxaPagamento','desconto','inadimplencia'].includes(inp.id)) inp.value='0';
+        else if (inp.id==='custoFinanceiroMes') inp.value='1,00';
+        else if (inp.id==='vendaMensal') inp.value='100';
+        else if (inp.id==='prazoMedio') inp.value='0';
+        else if (inp.type === 'checkbox') inp.checked = false;
+        else inp.value='';
+      });
+      document.querySelectorAll('select').forEach(sel=>sel.selectedIndex=0);
+      document.querySelectorAll('.checklist-item').forEach(item=>item.classList.remove('checked'));
+      hideWarn(); 
+      byId('results').innerHTML=''; 
+      byId('analise').style.display='none';
+      byId('grafico-sensibilidade').style.display='none';
+      if(chartInstance) chartInstance.destroy();
+    }
+
+    const canais = {
+      padrao:{nome:'Padrão',impostos:6.65,comissao:0.00,custoFinMes:1.00},
+      loja_fisica:{nome:'Loja física',impostos:6.65,comissao:1.50,custoFinMes:0.80},
+      instagram:{nome:'Instagram/WhatsApp',impostos:6.65,comissao:0.00,custoFinMes:1.00},
+      marketA:{nome:'Shopee',impostos:6.65,comissao:14.00,custoFinMes:1.20},
+      marketB:{nome:'Mercado Livre',impostos:6.65,comissao:16.00,custoFinMes:1.20}
+    };
+
+    const marketplacePresets = {
+      shopee:{nome:'Shopee',impostos:6.65,comissao:14.00,custoFinMes:1.20},
+      mercado_livre:{nome:'Mercado Livre',impostos:6.65,comissao:16.00,custoFinMes:1.20},
+      ifood:{nome:'iFood',impostos:6.65,comissao:23.00,custoFinMes:1.20},
+      amazon:{nome:'Amazon',impostos:6.65,comissao:15.00,custoFinMes:1.20},
+      magalu:{nome:'Magalu',impostos:6.65,comissao:16.00,custoFinMes:1.20},
+      americanas:{nome:'Americanas',impostos:6.65,comissao:16.00,custoFinMes:1.20},
+      casas_bahia:{nome:'Casas Bahia (Via)',impostos:6.65,comissao:16.00,custoFinMes:1.20},
+      shein:{nome:'Shein',impostos:6.65,comissao:18.00,custoFinMes:1.20},
+      netshoes:{nome:'Netshoes',impostos:6.65,comissao:16.00,custoFinMes:1.20},
+      dafiti:{nome:'Dafiti',impostos:6.65,comissao:20.00,custoFinMes:1.20},
+      elo7:{nome:'Elo7',impostos:6.65,comissao:14.00,custoFinMes:1.20},
+      carrefour:{nome:'Carrefour',impostos:6.65,comissao:16.00,custoFinMes:1.20},
+      rappi:{nome:'Rappi',impostos:6.65,comissao:20.00,custoFinMes:1.20}
+    };
+
+    const marketplaceAliases = {
+      shopee:'shopee', shoppe:'shopee',
+      'mercado livre':'mercado_livre', mercadolivre:'mercado_livre','mercado-livre':'mercado_livre', ml:'mercado_livre',
+      ifood:'ifood','i food':'ifood', amazon:'amazon',
+      magalu:'magalu','magazine luiza':'magalu',magazineluiza:'magalu',
+      americanas:'americanas',submarino:'americanas',shoptime:'americanas',
+      'casas bahia':'casas_bahia',via:'casas_bahia', shein:'shein', netshoes:'netshoes', dafiti:'dafiti',
+      elo7:'elo7', carrefour:'carrefour', rappi:'rappi'
+    };
+
+    function norm(s){
+      return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()
+    }
+    
+    function aplicarPreset(key,presetKey){ 
+      if(!presetKey||!marketplacePresets[presetKey]) return;
+      const p=marketplacePresets[presetKey]; 
+      canais[key].nome=p.nome; 
+      canais[key].impostos=p.impostos; 
+      canais[key].comissao=p.comissao; 
+      canais[key].custoFinMes=p.custoFinMes; 
+      renderConfigs();
+    }
+    
+    function aplicarPresetPorNome(key, nome){
+      const alias=marketplaceAliases[norm(nome)]; 
+      if(alias) aplicarPreset(key,alias)
+    }
+    
+    function editarCanal(key,el){
+      const campo=el.dataset.field;
+      if(campo==='nome'){
+        canais[key].nome=el.value;
+        aplicarPresetPorNome(key,el.value);
+        return;
+      } 
+      canais[key][campo]=parseLocaleNumber(el.value);
+    }
+
+    function renderConfigs(){
+      const wrap=byId('canalConfigs'); 
+      if(!wrap) return;
+      const ativo=document.querySelector('.tab.active').dataset.canal; 
+      const c=canais[ativo];
+      const options=Object.values(marketplacePresets).map(p=>`<option value="${p.nome}"></option>`).join('');
+      const principais=['shopee','mercado_livre','ifood','amazon','magalu','americanas','casas_bahia','shein','netshoes','dafiti'];
+      const chips=principais.map(k=>`<button type="button" class="chip" onclick="aplicarPreset('${ativo}','${k}')">${marketplacePresets[k].nome}</button>`).join('');
+
+      wrap.innerHTML=`
+        <div class="form-group" style="grid-column:1/-1">
+          <label>Modelo de canal (opcional)</label>
+          <input id="presetInput" type="text" placeholder="Digite para buscar (ex.: Shopee, iFood, Mercado Livre)" list="presetList" onchange="aplicarPresetPorNome('${ativo}', this.value)">
+          <datalist id="presetList">${options}</datalist>
+          <div class="hint">Valores de referência do marketplace. Edite abaixo conforme seu contrato.</div>
+          <div class="chip-group" aria-label="Escolha rápida de marketplace">${chips}</div>
+        </div>
+
+        <div class="form-group">
+          <label>Canal</label>
+          <input type="text" value="${c.nome}" data-field="nome" oninput="editarCanal('${ativo}', this)">
+          <div class="hint">Ex.: Shopee, Mercado Livre, iFood, Amazon, Magalu, Americanas, etc.</div>
+        </div>
+        <div class="form-group">
+          <label>Impostos sobre preço (%)</label>
+          <input type="text" inputmode="decimal" value="${toInputBR(c.impostos)}" data-field="impostos" oninput="editarCanal('${ativo}', this)">
+          <div class="hint">Alíquota de impostos específica do canal.</div>
+        </div>
+        <div class="form-group">
+          <label>Comissão/Taxa do canal (%)</label>
+          <input type="text" inputmode="decimal" value="${toInputBR(c.comissao)}" data-field="comissao" oninput="editarCanal('${ativo}', this)">
+          <div class="hint">Taxa cobrada pelo marketplace ou meio de pagamento.</div>
+        </div>
+        <div class="form-group">
+          <label>Custo financeiro mensal (%)</label>
+          <input type="text" inputmode="decimal" value="${toInputBR(c.custoFinMes)}" data-field="custoFinMes" oninput="editarCanal('${ativo}', this)">
+          <div class="hint">Estimativa de juros/custo do capital específica do canal.</div>
+        </div>
+      `;
+    }
+
+    function trocarAbaCanal(){
+      document.querySelectorAll('.tab').forEach(tab=>{
+        tab.addEventListener('click',()=>{
+          document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+          tab.classList.add('active');
+          renderConfigs();
+        });
+      });
+    }
+
+    function calcularPrecoCanal(parametrosBase, canal){
+      const p={
+        ...parametrosBase,
+        impostos:canal.impostos/100,
+        comissao:canal.comissao/100,
+        custoFinMes:canal.custoFinMes/100
+      };
+      return calcularPreco(p);
+    }
+
+    function simularTodosCanais(){
+      const params=coletarParametros();
+      if(!params.valido){showWarn(params.msg);return}
+
+      const tbody=byId('tabelaCanais').querySelector('tbody');
+      tbody.innerHTML='';
+
+      Object.entries(canais).forEach(([key,canal])=>{
+        const resultado=calcularPrecoCanal(params,canal);
+        if(!resultado) return;
+        const row=tbody.insertRow();
+        row.innerHTML=`
+          <td>${canal.nome}</td>
+          <td class="right">${brl.format(resultado.preco)}</td>
+          <td class="right">${brl.format(resultado.lucroUnit)}</td>
+          <td class="right">${pctFmt(resultado.margemLiq)}</td>
+          <td class="right">${isFinite(resultado.peUnid)?resultado.peUnid:'—'}</td>
+        `;
+      });
+
+      byId('tabelaCanaisWrap').style.display='block';
+    }
+
+    function exportarTabelaCSV(){
+      const params=coletarParametros();
+      if(!params.valido){alert('Preencha os campos obrigatórios antes de exportar.');return}
+      const toBR = n => (+n).toFixed(2).replace('.',',');
+
+      let csv='Canal;Preço;Lucro Unitário;Margem Líquida;Ponto de Equilíbrio\n';
+      Object.entries(canais).forEach(([key,canal])=>{
+        const r=calcularPrecoCanal(params,canal);
+        if(!r) return;
+        csv+=`"${canal.nome}";"${toBR(r.preco)}";"${toBR(r.lucroUnit)}";"${r.margemLiq.toFixed(1).replace('.',',')}%";"${isFinite(r.peUnid)?r.peUnid:'—'}"\n`;
+      });
+
+      const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      const link=document.createElement('a');
+      const url=URL.createObjectURL(blob);
+      link.setAttribute('href',url);
+      link.setAttribute('download','simulacao_canais.csv');
+      link.style.visibility='hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function atualizarTaxaPagamento(){
+      const meio=val('meioPagamento');
+      const taxa=paymentPresets[meio]||0;
+      byId('taxaPagamento').value=taxa.toFixed(2).replace('.',',');
+      byId('comissao').value=taxa.toFixed(2).replace('.',',');
+
+      if (byId('custoTotal').value && byId('margemLucro').value) {
+        calcular();
+      }
+    }
+
+    function init(){
+      byId('meioPagamento').addEventListener('change',atualizarTaxaPagamento);
+      trocarAbaCanal();
+      renderConfigs();
+      atualizarHistorico();
+      atualizarTaxaPagamento();
+    }
+
+    if(document.readyState==='loading'){
+      document.addEventListener('DOMContentLoaded',init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>
